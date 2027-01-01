@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151613">
+<meta name="apple-mobile-web-app-title" content="Golf Chan 八字">
+<meta name="description" content="Golf Chan 八字排盤：香港時間、交節時刻、四柱、藏干及五行分布。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151613'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-size='25' fill='%23ebce95' font-family='serif'%3EGC%3C/text%3E%3C/svg%3E">
+<title>Golf Chan 八字命理｜V1.1</title>
+<style>
+:root{color-scheme:dark;--bg:#151613;--card:#20221d;--line:#535344;--gold:#efd199;--ink:#faf3e7;--sub:#d0cabb}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at top right,#393222,transparent 50%),var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang HK",sans-serif}
+.shell{max-width:1100px;margin:auto;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header{border-bottom:1px solid var(--line);padding:10px 0 18px}
+.logo{display:inline-grid;place-items:center;width:42px;height:42px;border:1px solid var(--gold);border-radius:12px;color:var(--gold);font:20px Georgia,serif;margin-right:8px}
+a,.eyebrow,summary{color:var(--gold)} a{display:inline-flex;align-items:center;min-height:44px}
+.hero{padding:clamp(26px,6vw,64px) 0 16px}
+h1,h2,h3,p{margin:0 0 12px}
+h1{font:700 clamp(2.5rem,8vw,5rem)/1.12 Georgia,"Songti TC",serif}
+h2{font-size:1.35rem}h3{font-size:1.05rem}
+.eyebrow{font-size:.8rem;letter-spacing:.13em}.muted,small{color:var(--sub)}
+.layout{display:grid;gap:16px;align-items:start}
+@media(min-width:810px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}}
+.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,3vw,24px);box-shadow:0 14px 36px #0002;overflow-wrap:anywhere}
+.spread,.field{margin-top:16px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+label{display:block;font-weight:650}
+input,textarea,button{font:inherit}
+input:not([type=checkbox]),textarea{width:100%;min-width:0;max-width:100%;min-height:46px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:16px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
+.check{min-height:44px;display:flex;align-items:center;gap:8px}
+button{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:#ffffff14}.primary{background:var(--gold);color:#201b13;font-weight:750}.primary:hover{background:#ffe7b6}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.pillars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+@media(min-width:420px){.pillars{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pillar{text-align:center;padding:8px 4px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.pillar strong{display:block;font:700 clamp(1.4rem,5vw,2rem)/1.6 "Songti TC",serif;color:var(--gold)}
+.pillar small{display:block}
+.notice{border-left:3px solid var(--gold);padding:8px 12px;background:#342e22}
+.error{color:#ffb9ad}.bar{display:grid;grid-template-columns:1.3em 1fr 2ch;gap:8px;align-items:center}
+.track{background:#454638;border-radius:99px;height:9px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#ad8850,var(--gold))}
+summary{cursor:pointer;min-height:44px;padding:8px 0}
+ul{padding-left:1.3em}#history{list-style:none;padding:0}#history li{border-top:1px solid var(--line);padding:8px 0}
+textarea{margin-top:10px;min-height:155px}
+footer{padding-top:20px}
+@media print{
+  :root{color-scheme:light;--ink:#171717;--sub:#333;--gold:#543917;--line:#bbb;--card:white;--bg:white}
+  body,.card,.notice{background:white;color:#171717;box-shadow:none}
+  .shell{padding:0}.layout{display:block}
+  header,.hero,#inputCard,#historyCard,#method,footer,#reportActions,#reportText,#birthMeta,#feedback{display:none!important}
+  .pillar,.bar{break-inside:avoid}.track,.fill{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header><strong><span class="logo" aria-hidden="true">GC</span> Golf Chan</strong><a href="#method" id="methodLink">排盤規則</a></header>
+  <main>
+    <section class="hero"><p class="eyebrow">BAZI STUDIO / V1.1</p><h1>八字命理</h1><p class="muted">看四柱、查交節。香港時間排盤，出生資料只在瀏覽器內處理。</p></section>
+    <div class="layout">
+      <section id="inputCard" class="card" aria-labelledby="inputTitle">
+        <p class="eyebrow">01 / 出生資料</p><h2 id="inputTitle">開始排盤</h2>
+        <form id="form" novalidate autocomplete="off">
+          <div class="field"><label for="birth">西曆出生日期</label><input id="birth" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" required aria-describedby="birthHint"><small id="birthHint">1980–2050 年；可直接輸入 8 位數字。</small></div>
+          <div class="field"><label for="clock">香港出生時間（24 小時制）</label><input id="clock" type="time" step="60" required><label class="check"><input id="unknown" type="checkbox"> 不知道出生時間</label></div>
+          <div class="actions"><button class="primary" type="submit">生成命盤</button><button id="demo" type="button">試用示範</button><button id="reset" type="button">清除輸入</button></div>
+          <p class="error field" id="error" role="alert" hidden></p>
+        </form>
+        <p class="field muted" id="sourceStatus" role="status">正在載入天文程式庫……</p>
+        <p><small>不自動儲存資料。天文程式庫由 CDN 載入，出生資料不會送往 CDN 或任何 API。</small></p>
+      </section>
+      <section class="card" aria-labelledby="resultTitle">
+        <p class="eyebrow">02 / 命盤結果</p><h2 id="resultTitle" tabindex="-1">你的命盤</h2>
+        <p id="empty" class="muted">輸入出生資料，或按「試用示範」。</p>
+        <div id="result" hidden>
+          <p id="birthMeta" class="muted"></p>
+          <p id="warning" class="notice" hidden></p>
+          <div id="pillars" class="pillars"></div>
+          <h3 id="master"></h3><p class="muted">日主是日柱天干，為傳統八字解讀的參照點。</p>
+          <h3>表層五行分布</h3><p id="chartHint" class="muted"></p>
+          <div id="chart"></div>
+          <p class="spread"><small>每柱天干、地支各計一次，不計藏干。分布不是旺衰、喜忌或「補五行」建議。</small></p>
+          <h3>交節依據</h3><p id="source" class="muted"></p>
+          <ul id="terms"></ul>
+          <div class="actions" id="reportActions"><button id="save" type="button">儲存到本機</button><button id="copy" type="button">複製報告</button><button id="share" type="button" hidden>原生分享</button><button id="print" type="button">列印／另存 PDF</button></div>
+          <textarea id="reportText" readonly aria-label="可手動複製的報告文字" hidden></textarea>
+        </div>
+        <p id="feedback" class="field" role="status"></p>
+      </section>
+    </div>
+    <section id="historyCard" class="card spread" aria-labelledby="historyTitle">
+      <h2 id="historyTitle" tabindex="-1">本機紀錄</h2><p class="muted">最多 30 筆。不會跨裝置同步；共用裝置建議不要儲存。</p>
+      <p id="historyStatus" role="status"></p><ul id="history"></ul><button id="purge" type="button" hidden>清除全部紀錄</button>
+    </section>
+    <details id="method" class="card spread">
+      <summary>排盤規則、匯入節氣表及私隱</summary>
+      <ul>
+        <li>只按香港標準時間 UTC+8。立春換年、十二個「節」換月；以 07/01/2000 為甲子日基準，午夜換日。23:00 後仍按當日日干排子時。</li>
+        <li>模型使用 Astronomy Engine 2.1.19 搜尋太陽視黃經交點。模型不是官方節氣表；為免把分鐘顯示誤當實測精度，交節前後各設 3 分鐘保守判定區間。此區間不是誤差保證。</li>
+        <li>時刻表匯入值視為來源所列的本地分鐘，該分鐘內不判定跨界先後。出生時間以所填的一整分鐘計；未知時間以香港當日整天計。受交界影響的年／月柱列為待定。</li>
+        <li>匯入檔只在本頁記憶體使用，不會上傳或自動儲存；重新整理後需再次匯入。表格來源及正確性由使用者核對，程式只驗證格式、排序及列數。匯入表優先使用，不與模型混接。</li>
+        <li>報告不列出生日期及時間，但四柱仍可能透露出生資料；分享前請自行判斷。八字屬傳統文化，不應用作醫療、財務、法律或其他重大決定的依據。</li>
+      </ul>
+      <h3>匯入交節時刻表（選用）</h3>
+      <p><small>UTF-8 CSV，不超過 256 KiB。首行為 <code>time,term</code>，每行格式例如 <code>2000-02-04 20:40,立春</code>（只示範格式，非官方時刻）。須按香港時間升序排列，包含至少 13 個連續的「節」，包括待查日期前後的交節；不要混入十二個中氣。表格支援 1979–2051 年資料，以便覆蓋出生年份兩端。</small></p>
+      <label for="tableSource">資料來源名稱</label><input id="tableSource" maxlength="100" placeholder="填寫實際公布機構及資料版本">
+      <div class="field"><label for="tableFile">交節時刻表檔案</label><input type="file" id="tableFile" accept=".csv,text/csv"></div>
+      <div class="actions"><button id="importTable" type="button">驗證及使用時刻表</button><button id="clearTable" type="button" hidden>移除匯入表</button></div>
+      <p id="tableStatus" class="field" role="status"></p>
+    </details>
+  </main>
+  <footer><small>© <span id="year"></span> Golf Chan · BaZi Studio V1.1</small></footer>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const STEM=[...'甲乙丙丁戊己庚辛壬癸'], BRANCH=[...'子丑寅卯辰巳午未申酉戌亥'];
+const ELEMENT=[...'木火土金水'], BE=[...'水土木木土火火土金金土水'];
+const HIDDEN=['癸','己癸辛','甲丙戊','乙','戊乙癸','丙庚戊','丁己','己丁乙','庚壬戊','辛','戊辛丁','壬甲'];
+const LABEL=['年柱','月柱','日柱','時柱'];
+const TERM=['立春','驚蟄','清明','立夏','芒種','小暑','立秋','白露','寒露','立冬','大雪','小寒'];
+const KEY='golfchan.bazi.v1.history', MIN=60000, DAY=1440*MIN, HK=480*MIN;
+const ENGINE='Astronomy Engine 2.1.19';
+const ENGINE_URL='https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js';
+const mod=(n,m)=>((n%m)+m)%m, pad=n=>String(n).padStart(2,'0');
+const civil=(y,m,d)=>Date.UTC(y,m-1,d), anchor=civil(2000,1,7);
+const cache=new Map();
+let engineState='loading', table=null, current=null;
+function el(tag,text,cls){
+  const e=document.createElement(tag);
+  if(text!==undefined)e.textContent=text;
+  if(cls)e.className=cls;
+  return e;
+}
+function hkText(ms){
+  const d=new Date(ms+HK);
+  return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth()+1)}/${d.getUTCFullYear()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+}
+function validDay(y,m,d,lo,hi){
+  const ms=civil(y,m,d), x=new Date(ms);
+  return y>=lo&&y<=hi&&x.getUTCFullYear()===y&&x.getUTCMonth()+1===m&&x.getUTCDate()===d;
+}
+function inputs(date,time,unknown){
+  const a=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(date);
+  if(!a||!validDay(+a[3],+a[2],+a[1],1980,2050))throw {field:'birth',message:'請輸入 1980–2050 年之間的有效西曆日期（DD/MM/YYYY）。'};
+  if(!unknown&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))throw {field:'clock',message:'請輸入出生時間，或勾選「不知道出生時間」。'};
+  return {date,time:unknown?'':time,unknown,y:+a[3],m:+a[2],ms:civil(+a[3],+a[2],+a[1]),minutes:unknown?0:+time.slice(0,2)*60+ +time.slice(3,5)};
+}
+function modelYear(y){
+  if(cache.has(y))return cache.get(y);
+  const rows=[];
+  for(let m=1;m<=12;m++){
+    const i=mod(m-2,12);
+    const hit=window.Astronomy.SearchSunLongitude(mod(315+30*i,360),new Date(civil(y,m,1)),15);
+    const at=hit&&hit.date&&hit.date.getTime();
+    if(!Number.isFinite(at)||new Date(at+HK).getUTCMonth()+1!==m)throw Error('term');
+    rows.push({i,y,at,lo:at-3*MIN,hi:at+3*MIN});
+  }
+  cache.set(y,rows);
+  return rows;
+}
+function monthYear(t){
+  const y=t.y-(t.i===11?1:0), s=mod(y-4,10);
+  return [[s,mod(y-4,12)],[((s%5)*2+2+t.i)%10,(t.i+2)%12]];
+}
+function termRows(b){
+  if(table)return {rows:table.rows,source:`匯入表：${table.source}｜來源列示至分鐘，未經 App 獨立核驗`};
+  if(engineState!=='ready')return {rows:[],source:engineState==='loading'?'天文程式載入中':'天文程式庫未能載入'};
+  try{
+    return {rows:[...modelYear(b.y-1),...modelYear(b.y),...modelYear(b.y+1)],source:`${ENGINE}｜天文模型推算；顯示至分鐘`};
+  }catch{return {rows:[],source:'天文模型未能完成本次計算'};}
+}
+function preciseYM(b){
+  const data=termRows(b), rows=data.rows;
+  const start=b.ms-HK+b.minutes*MIN, end=start+(b.unknown?DAY:MIN);
+  let last=-1, next=-1;
+  for(let j=0;j<rows.length;j++){
+    if(rows[j].hi<=start)last=j;
+    if(next<0&&rows[j].lo>=end)next=j;
+  }
+  if(last<0||next<0||next<=last)return {ym:[null,null],terms:[],source:data.source,warning:'未有足夠交節資料判定年柱及月柱。請確認程式庫已載入，或匯入覆蓋出生日期前後的時刻表。'};
+  const possible=rows.slice(last,next).map(monthYear);
+  const ym=possible[0].map((p,i)=>possible.every(q=>q[i][0]===p[0]&&q[i][1]===p[1])?p:null);
+  const terms=rows.slice(last,next+1).map((r,j)=>`${j===0?'已過':last+j===next?'未到':'交界'}｜${TERM[r.i]}　${hkText(r.at)} HKT`);
+  return {ym,terms,source:data.source,warning:ym.some(p=>!p)?'出生時間範圍與交節判定區間重疊。受影響的柱列為待定；沒有受影響的柱照常顯示。':''};
+}
+function legacyYM(b){
+  const sin=d=>Math.sin(d*Math.PI/180);
+  function at(minutes){
+    const t=((b.ms+(minutes-480)*MIN)/DAY+2440587.5-2451545)/36525;
+    const l=mod(280.46646+36000.76983*t+.0003032*t*t,360);
+    const m=mod(357.52911+35999.05029*t-.0001537*t*t,360);
+    const c=(1.914602-.004817*t-.000014*t*t)*sin(m)+(.019993-.000101*t)*sin(2*m)+.000289*sin(3*m);
+    const i=Math.floor(mod(l+c-.00569-.00478*sin(125.04-1934.136*t)-315,360)/30);
+    const y=b.y-(b.m<=2&&i>=10?1:0), s=mod(y-4,10);
+    return [[s,mod(y-4,12)],[((s%5)*2+2+i)%10,(i+2)%12]];
+  }
+  const result=at(b.minutes);
+  if(!b.unknown)return result;
+  const end=at(1439);
+  return result.map((p,i)=>p.join()===end[i].join()?p:null);
+}
+function calculate(b,compare){
+  const q=preciseYM(b), d=mod(Math.round((b.ms-anchor)/DAY),60), h=Math.floor((b.minutes+60)/120)%12;
+  const p=[...q.ym,[d%10,d%12],b.unknown?null:[((d%5)*2+h)%10,h]];
+  const counts=Object.fromEntries(ELEMENT.map(e=>[e,0]));
+  p.forEach(v=>{if(v){counts[ELEMENT[Math.floor(v[0]/2)]]++;counts[BE[v[1]]]++;}});
+  const differs=compare&&q.terms.length&&JSON.stringify(q.ym)!==JSON.stringify(legacyYM(b));
+  const warning=[q.warning,differs?'此紀錄按現行節氣資料重算後，年／月柱或其確定狀態與 V1.0 規則不同。原始出生資料沒有改動。':''].filter(Boolean).join(' ');
+  return {b,p,counts,source:q.source,terms:q.terms,warning,compare};
+}
+const pair=v=>STEM[v[0]]+BRANCH[v[1]];
+const shown=(v,i)=>v?pair(v):i===3?'未排':'待定';
+function master(r){const s=r.p[2][0];return STEM[s]+' · '+(s%2?'陰':'陽')+ELEMENT[Math.floor(s/2)];}
+function render(r,focus){
+  current=r;
+  $('birthMeta').textContent=`${r.b.date}　${r.b.unknown?'時間不詳':r.b.time}｜香港時間`;
+  $('warning').textContent=r.warning;$('warning').hidden=!r.warning;
+  $('pillars').replaceChildren(...r.p.map((v,i)=>{
+    const x=el('div',undefined,'pillar');
+    x.append(el('small',LABEL[i]),el('strong',shown(v,i)),el('small',v?'藏干：'+[...HIDDEN[v[1]]].join('・'):'不納入統計'));
+    return x;
+  }));
+  $('master').textContent='日主：'+master(r);
+  $('source').textContent=r.source;
+  $('terms').replaceChildren(...r.terms.map(t=>el('li',t)));$('terms').hidden=!r.terms.length;
+  const total=Object.values(r.counts).reduce((a,b)=>a+b,0);
+  $('chartHint').textContent=`共計 ${total} 字；條形長度按佔比顯示。`;
+  $('chart').replaceChildren(...ELEMENT.map(e=>{
+    const row=el('div',undefined,'bar'), track=el('div',undefined,'track'), fill=el('div',undefined,'fill');
+    track.setAttribute('aria-hidden','true');fill.style.width=`${100*r.counts[e]/total}%`;
+    track.append(fill);row.append(el('span',e),track,el('span',String(r.counts[e])));return row;
+  }));
+  $('reportText').value='';$('reportText').hidden=true;
+  $('feedback').textContent='';$('empty').hidden=true;$('result').hidden=false;
+  if(focus)$('resultTitle').focus();
+}
+function clearError(){
+  $('error').hidden=true;$('error').textContent='';
+  for(const id of ['birth','clock'])$(id).removeAttribute('aria-invalid');
+}
+function clearResult(){
+  current=null;$('empty').hidden=false;$('result').hidden=true;
+  $('reportText').value='';$('feedback').textContent='';$('birthMeta').textContent='';
+}
+function submit(compare=false){
+  clearError();
+  try{render(calculate(inputs($('birth').value.trim(),$('clock').value,$('unknown').checked),compare),true);}
+  catch(e){
+    clearResult();$('error').hidden=false;$('error').textContent=e.field?e.message:'未能完成排盤，請重試。';
+    if(e.field){$(e.field).setAttribute('aria-invalid','true');$(e.field).focus();}
+  }
+}
+function sync(){$('clock').disabled=$('unknown').checked;}
+function fill(date,time,unknown,compare=false){
+  $('birth').value=date;$('clock').value=time;$('unknown').checked=unknown;sync();submit(compare);
+}
+function sourceChanged(){
+  $('sourceStatus').textContent=table?`節氣來源：${table.source}`:
+    engineState==='ready'?'節氣來源：Astronomy Engine 天文模型。':
+    engineState==='loading'?'正在載入天文程式庫……':'未能載入天文程式庫。你可重新整理，或在排盤規則內匯入時刻表。';
+  if(current)render(calculate(current.b,current.compare),false);
+}
+function loadEngine(){
+  const script=document.createElement('script');
+  script.src=ENGINE_URL;script.async=true;script.referrerPolicy='no-referrer';
+  let settled=false;
+  const finish=state=>{
+    if(settled)return;
+    settled=true;clearTimeout(timer);engineState=state;sourceChanged();
+  };
+  const timer=setTimeout(()=>finish('failed'),12000);
+  script.onload=()=>finish(window.Astronomy&&typeof window.Astronomy.SearchSunLongitude==='function'?'ready':'failed');
+  script.onerror=()=>finish('failed');
+  document.head.append(script);
+}
+function parseTable(text){
+  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+  if(lines.shift()!=='time,term'||lines.length<13||lines.length>900)throw Error('需有指定標題及 13–900 筆資料。');
+  const rows=[];
+  for(let j=0;j<lines.length;j++){
+    const a=/^(\d{4})-(\d{2})-(\d{2}) ((?:[01]\d|2[0-3]):[0-5]\d),([^,]+)$/.exec(lines[j]);
+    const bad=()=>Error(`第 ${j+2} 行：日期、時間、節氣或順序不正確。`);
+    if(!a||!validDay(+a[1],+a[2],+a[3],1979,2051))throw bad();
+    const y=+a[1],m=+a[2],d=+a[3],i=TERM.indexOf(a[5]);
+    const at=civil(y,m,d)-HK+(+a[4].slice(0,2)*60+ +a[4].slice(3))*MIN;
+    const prev=rows[rows.length-1];
+    if(i<0||i!==mod(m-2,12)||d>12||(prev&&(i!==mod(prev.i+1,12)||at-prev.at<24*DAY||at-prev.at>35*DAY)))throw bad();
+    rows.push({i,y,at,lo:at,hi:at+MIN});
+  }
+  return rows;
+}
+$('importTable').addEventListener('click',async()=>{
+  const f=$('tableFile').files[0], source=$('tableSource').value.trim(), button=$('importTable');
+  if(!f||!source||f.size>262144){$('tableStatus').textContent='請填寫資料來源並選擇不超過 256 KiB 的 CSV。';return;}
+  button.disabled=true;
+  try{
+    const rows=parseTable(await f.text());
+    table={source,rows};
+    $('clearTable').hidden=false;
+    $('tableStatus').textContent=`已載入 ${rows.length} 個節。首末交節：${hkText(rows[0].at)} 至 ${hkText(rows[rows.length-1].at)} HKT。`;
+    sourceChanged();
+  }catch(e){$('tableStatus').textContent='未能匯入；現有來源沒有更改。'+(e.message||'');}
+  finally{button.disabled=false;}
+});
+$('clearTable').addEventListener('click',()=>{
+  table=null;$('tableFile').value='';$('tableSource').value='';$('clearTable').hidden=true;
+  $('tableStatus').textContent='已移除匯入表。';sourceChanged();$('tableSource').focus();
+});
+$('methodLink').addEventListener('click',()=>{$('method').open=true;});
+$('form').addEventListener('submit',e=>{e.preventDefault();submit();});
+$('unknown').addEventListener('change',sync);
+$('birth').addEventListener('input',()=>{
+  const v=$('birth').value;
+  if(/^\d{8}$/.test(v))$('birth').value=v.replace(/^(\d{2})(\d{2})(\d{4})$/,'$1/$2/$3');
+});
+$('demo').addEventListener('click',()=>fill('07/01/2000','12:00',false));
+$('reset').addEventListener('click',()=>{$('form').reset();sync();clearError();clearResult();$('birth').focus();});
+function read(){
+  const raw=localStorage.getItem(KEY), data=raw===null?[]:JSON.parse(raw);
+  if(!Array.isArray(data)||data.length>30)throw Error('invalid');
+  for(const x of data){
+    if(!x||typeof x.date!=='string'||typeof x.time!=='string'||typeof x.unknown!=='boolean')throw Error('invalid');
+    inputs(x.date,x.time,x.unknown);
+  }
+  return data;
+}
+function drawHistory(){
+  let data;
+  try{data=read();}catch{
+    $('history').replaceChildren(el('li','未能讀取本機紀錄；排盤仍可使用。'));
+    $('purge').hidden=false;return;
+  }
+  $('purge').hidden=!data.length;
+  if(!data.length){$('history').replaceChildren(el('li','暫無紀錄。'));return;}
+  $('history').replaceChildren(...data.map((x,i)=>{
+    const li=el('li',undefined,'row'), label=`${x.date}　${x.unknown?'時間不詳':x.time}`;
+    const open=el('button','載入'), del=el('button','刪除'), group=el('div',undefined,'row');
+    open.type=del.type='button';
+    open.setAttribute('aria-label','載入 '+label);del.setAttribute('aria-label','刪除 '+label);
+    open.addEventListener('click',()=>fill(x.date,x.time,x.unknown,true));
+    del.addEventListener('click',()=>{
+      if(!confirm('刪除這筆紀錄？'))return;
+      try{
+        const latest=read();
+        if(JSON.stringify(latest[i])!==JSON.stringify(x)){drawHistory();$('historyStatus').textContent='紀錄已變動，請重新選擇。';return;}
+        latest.splice(i,1);localStorage.setItem(KEY,JSON.stringify(latest));
+        drawHistory();$('historyStatus').textContent='已刪除紀錄。';$('historyTitle').focus();
+      }catch{$('historyStatus').textContent='未能刪除紀錄。';}
+    });
+    group.append(open,del);li.append(el('span',label),group);return li;
+  }));
+}
+$('save').addEventListener('click',()=>{
+  if(!current)return;
+  const {date,time,unknown}=current.b;
+  try{
+    const data=read();
+    if(data.some(x=>x.date===date&&x.time===time&&x.unknown===unknown)){$('feedback').textContent='這筆紀錄已儲存。';return;}
+    if(data.length===30){$('feedback').textContent='已達 30 筆上限。';return;}
+    localStorage.setItem(KEY,JSON.stringify([{date,time,unknown},...data]));drawHistory();
+    $('feedback').textContent='已儲存到本機。';
+  }catch{$('feedback').textContent='未能儲存；請檢查瀏覽器的網站資料設定。';}
+});
+$('purge').addEventListener('click',()=>{
+  if(!confirm('清除所有八字本機紀錄？此操作不能復原。'))return;
+  try{localStorage.removeItem(KEY);drawHistory();$('historyStatus').textContent='已清除本機紀錄。';$('historyTitle').focus();}
+  catch{$('historyStatus').textContent='未能清除紀錄。';}
+});
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)drawHistory();});
+function report(r){
+  return ['Golf Chan 八字命理 V1.1',
+    ...r.p.map((v,i)=>`${LABEL[i]}：${shown(v,i)}${v?'｜藏干：'+[...HIDDEN[v[1]]].join('、'):''}`),
+    '日主：'+master(r),
+    '表層五行：'+ELEMENT.map(e=>e+' '+r.counts[e]).join('｜'),
+    r.warning,'香港 UTC+8｜立春換年｜節令換月｜午夜換日',
+    '報告沒有列出出生日期或時間；四柱仍可能透露部分出生資料。'
+  ].filter(Boolean).join('\n');
+}
+function manual(text){
+  const x=$('reportText');x.hidden=false;x.value=text;x.focus();x.select();
+  $('feedback').textContent='可在文字框內手動複製報告。';
+}
+$('copy').addEventListener('click',async()=>{
+  if(!current)return;
+  const text=report(current);
+  try{await navigator.clipboard.writeText(text);$('feedback').textContent='已複製報告。';}
+  catch{manual(text);}
+});
+$('share').hidden=typeof navigator.share!=='function';
+$('share').addEventListener('click',async()=>{
+  if(!current)return;
+  const text=report(current);
+  try{await navigator.share({text});}catch(e){if(e.name!=='AbortError')manual(text);}
+});
+$('print').addEventListener('click',()=>{if(current)window.print();});
+$('year').textContent=new Date().getFullYear();
+sync();drawHistory();loadEngine();
+</script>
+</body>
+</html>
